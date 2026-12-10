@@ -105,6 +105,7 @@ module tt_um_RestiaAshdoll8_VGA (
   // Bouncing logic
   always @(posedge clk) begin
     if (~rst_n) begin
+      prev_y <= 0; 
       logo_left <= 200;
       logo_top <= 200;
       dir_y <= 0;
