@@ -6,7 +6,8 @@
 
 `default_nettype none
 
-parameter LOGO_SIZE = 128;  // Size of the logo in pixels
+parameter LOGO_WIDTH = 64;
+parameter LOGO_HEIGHT = 90;
 parameter DISPLAY_WIDTH = 640;  // VGA display width
 parameter DISPLAY_HEIGHT = 480;  // VGA display height
 
@@ -70,10 +71,10 @@ module tt_um_RestiaAshdoll8_VGA (
 
   wire [9:0] x = pix_x - logo_left;
   wire [9:0] y = pix_y - logo_top;
-  wire logo_pixels = cfg_tile || (x[9:7] == 0 && y[9:7] == 0);
+  wire logo_pixels = cfg_tile || ((x < LOGO_WIDTH) && (y < LOGO_HEIGHT));
 
   bitmap_rom rom1 (
-      .x(x[6:0]),
+      .x(x[5:0]),
       .y(y[6:0]),
       .pixel(pixel_value)
   );
@@ -118,7 +119,7 @@ module tt_um_RestiaAshdoll8_VGA (
           dir_x <= 1;
           color_index <= color_index + 1;
         end
-        if (logo_left + 1 == DISPLAY_WIDTH - LOGO_SIZE && dir_x) begin
+        if (logo_left + 1 == DISPLAY_WIDTH - LOGO_WIDTH && dir_x) begin
           dir_x <= 0;
           color_index <= color_index + 1;
         end
@@ -126,7 +127,7 @@ module tt_um_RestiaAshdoll8_VGA (
           dir_y <= 1;
           color_index <= color_index + 1;
         end
-        if (logo_top + 1 == DISPLAY_HEIGHT - LOGO_SIZE && dir_y) begin
+        if (logo_top + 1 == DISPLAY_HEIGHT - LOGO_HEIGHT && dir_y) begin
           dir_y <= 0;
           color_index <= color_index + 1;
         end
