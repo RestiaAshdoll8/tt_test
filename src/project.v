@@ -46,9 +46,9 @@ module tt_um_RestiaAshdoll8_VGA (
   assign uio_oe  = 0;
 
   // Suppress unused signals warning
-  wire _unused_ok = &{ena, ui_in[7:1], uio_in};
+  wire _unused_ok = &{ena, ui_in[7:2], uio_in};
 
-  reg [9:0] prev_y;
+  reg prev_y_zero;
 
   hvsync_generator vga_sync_gen (
       .clk(clk),
@@ -105,30 +105,30 @@ module tt_um_RestiaAshdoll8_VGA (
   // Bouncing logic
   always @(posedge clk) begin
     if (~rst_n) begin
-      prev_y <= 0; 
+      prev_y_zero <= 1'b1;
       logo_left <= 200;
       logo_top <= 200;
       dir_y <= 0;
       dir_x <= 1;
       color_index <= 0;
     end else begin
-      prev_y <= pix_y;
-      if (pix_y == 0 && prev_y != pix_y) begin
-        logo_left <= logo_left + (dir_x ? 1 : -1);
-        logo_top  <= logo_top + (dir_y ? 1 : -1);
-        if (logo_left - 1 == 0 && !dir_x) begin
+      prev_y_zero <= (pix_y == 10'd0);
+      if (pix_y == 10'd0 && !prev_y_zero) begin
+        logo_left <= logo_left + (dir_x ? 10'd1 : 10'h3ff);
+        logo_top  <= logo_top + (dir_y ? 10'd1 : 10'h3ff);
+        if (logo_left == 10'd1 && !dir_x) begin
           dir_x <= 1;
           color_index <= color_index + 1;
         end
-        if (logo_left + 1 == DISPLAY_WIDTH - LOGO_WIDTH && dir_x) begin
+        if (logo_left == DISPLAY_WIDTH - LOGO_WIDTH - 1 && dir_x) begin
           dir_x <= 0;
           color_index <= color_index + 1;
         end
-        if (logo_top - 1 == 0 && !dir_y) begin
+        if (logo_top == 10'd1 && !dir_y) begin
           dir_y <= 1;
           color_index <= color_index + 1;
         end
-        if (logo_top + 1 == DISPLAY_HEIGHT - LOGO_HEIGHT && dir_y) begin
+        if (logo_top == DISPLAY_HEIGHT - LOGO_HEIGHT - 1 && dir_y) begin
           dir_y <= 0;
           color_index <= color_index + 1;
         end
