@@ -9,11 +9,11 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Explain how your project works
+VGA playground copy, changed the bitmap_rom
 
 ## How to test
 
-Explain how to use your project
+Should show something on a VGA screen if output
 
 ## External hardware
 
