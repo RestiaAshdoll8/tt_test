@@ -37,6 +37,11 @@ module tt_um_RestiaAshdoll8_VGA (
   // Configuration
   wire cfg_tile = ui_in[0];
   wire cfg_color = ui_in[1];
+  wire cfg_pause = ui_in[2];
+  wire [1:0] cfg_speed = ui_in[4:3];
+  wire cfg_flip_h = ui_in[5];
+  wire cfg_flip_v = ui_in[6];
+  wire cfg_invert = ui_in[7];
 
   // TinyVGA PMOD
   assign uo_out  = {hsync, B[0], G[0], R[0], vsync, B[1], G[1], R[1]};
@@ -46,9 +51,10 @@ module tt_um_RestiaAshdoll8_VGA (
   assign uio_oe  = 0;
 
   // Suppress unused signals warning
-  wire _unused_ok = &{ena, ui_in[7:2], uio_in};
+  wire _unused_ok = &{ena, uio_in};
 
   reg prev_y_zero;
+  reg [1:0] move_divider;
 
   hvsync_generator vga_sync_gen (
       .clk(clk),
@@ -71,11 +77,16 @@ module tt_um_RestiaAshdoll8_VGA (
 
   wire [9:0] x = pix_x - logo_left;
   wire [9:0] y = pix_y - logo_top;
-  wire logo_pixels = cfg_tile || ((x < LOGO_WIDTH) && (y < LOGO_HEIGHT));
+  // Keep unused columns in the 128-pixel tile period black, even when inverted.
+  wire logo_pixels = cfg_tile ? (x[6:0] < 7'd90)
+                              : ((x < LOGO_WIDTH) && (y < LOGO_HEIGHT));
+  wire [6:0] rom_x = cfg_flip_h ? 7'd89 - x[6:0] : x[6:0];
+  wire [5:0] rom_y = y[5:0] ^ {6{cfg_flip_v}};
+  wire lit_pixel = pixel_value ^ cfg_invert;
 
   bitmap_rom rom1 (
-      .x(x[6:0]),
-      .y(y[5:0]),
+      .x(rom_x),
+      .y(rom_y),
       .pixel(pixel_value)
   );
 
@@ -95,9 +106,9 @@ module tt_um_RestiaAshdoll8_VGA (
       G <= 0;
       B <= 0;
       if (video_active && logo_pixels) begin
-        R <= pixel_value ? color[5:4] : 0;
-        G <= pixel_value ? color[3:2] : 0;
-        B <= pixel_value ? color[1:0] : 0;
+        R <= lit_pixel ? color[5:4] : 0;
+        G <= lit_pixel ? color[3:2] : 0;
+        B <= lit_pixel ? color[1:0] : 0;
       end
     end
   end
@@ -106,6 +117,7 @@ module tt_um_RestiaAshdoll8_VGA (
   always @(posedge clk) begin
     if (~rst_n) begin
       prev_y_zero <= 1'b1;
+      move_divider <= 0;
       logo_left <= 200;
       logo_top <= 200;
       dir_y <= 0;
@@ -113,24 +125,31 @@ module tt_um_RestiaAshdoll8_VGA (
       color_index <= 0;
     end else begin
       prev_y_zero <= (pix_y == 10'd0);
-      if (pix_y == 10'd0 && !prev_y_zero) begin
-        logo_left <= logo_left + (dir_x ? 10'd1 : 10'h3ff);
-        logo_top  <= logo_top + (dir_y ? 10'd1 : 10'h3ff);
-        if (logo_left == 10'd1 && !dir_x) begin
-          dir_x <= 1;
-          color_index <= color_index + 1;
-        end
-        if (logo_left == DISPLAY_WIDTH - LOGO_WIDTH - 1 && dir_x) begin
-          dir_x <= 0;
-          color_index <= color_index + 1;
-        end
-        if (logo_top == 10'd1 && !dir_y) begin
-          dir_y <= 1;
-          color_index <= color_index + 1;
-        end
-        if (logo_top == DISPLAY_HEIGHT - LOGO_HEIGHT - 1 && dir_y) begin
-          dir_y <= 0;
-          color_index <= color_index + 1;
+      // cfg_speed 0/1/2/3 selects movement every 1/2/3/4 video frames.
+      // VGA sync and pixels continue running at the full clock rate.
+      if (pix_y == 10'd0 && !prev_y_zero && !cfg_pause) begin
+        if (move_divider >= cfg_speed) begin
+          move_divider <= 0;
+          logo_left <= logo_left + (dir_x ? 10'd1 : 10'h3ff);
+          logo_top  <= logo_top + (dir_y ? 10'd1 : 10'h3ff);
+          if (logo_left == 10'd1 && !dir_x) begin
+            dir_x <= 1;
+            color_index <= color_index + 1;
+          end
+          if (logo_left == DISPLAY_WIDTH - LOGO_WIDTH - 1 && dir_x) begin
+            dir_x <= 0;
+            color_index <= color_index + 1;
+          end
+          if (logo_top == 10'd1 && !dir_y) begin
+            dir_y <= 1;
+            color_index <= color_index + 1;
+          end
+          if (logo_top == DISPLAY_HEIGHT - LOGO_HEIGHT - 1 && dir_y) begin
+            dir_y <= 0;
+            color_index <= color_index + 1;
+          end
+        end else begin
+          move_divider <= move_divider + 1'b1;
         end
       end
     end

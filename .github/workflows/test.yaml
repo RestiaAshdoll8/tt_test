@@ -13,6 +13,12 @@ jobs:
         shell: bash
         run: sudo apt-get update && sudo apt-get install -y iverilog
 
+      - name: Check photo controls and VGA timing
+        run: |
+          mkdir -p test/sim_build
+          iverilog -g2012 -s controls_tb -o test/sim_build/controls.vvp src/project.v src/hvsync_generator.v src/palette.v src/bitmap_rom.v test/controls_tb.v
+          vvp test/sim_build/controls.vvp
+
       # Set Python up and install cocotb
       - name: Setup python
         uses: actions/setup-python@v6

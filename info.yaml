@@ -4,7 +4,7 @@ project:
   title:        "tt_um_RestiaAshdoll8_VGA"      # Project title
   author:       "Howard Ong"      # Your name
   discord:      "howard6590"      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "First tape out"      # One line description of what your project does
+  description:  "Bouncing VGA photo with pause, speed, flip and invert controls"
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     25175000       # Clock frequency in Hz (or 0 if not applicable)
 
@@ -26,12 +26,12 @@ pinout:
   # Inputs
   ui[0]: "cfg_tile"
   ui[1]: "cfg_color"
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[2]: "pause"
+  ui[3]: "speed LSB"
+  ui[4]: "speed MSB"
+  ui[5]: "flip horizontal"
+  ui[6]: "flip vertical"
+  ui[7]: "invert photo"
 
   # Outputs
   uo[0]: "R1"
