@@ -6,8 +6,8 @@
 
 `default_nettype none
 
-parameter LOGO_WIDTH = 64;
-parameter LOGO_HEIGHT = 90;
+parameter LOGO_WIDTH = 90;
+parameter LOGO_HEIGHT = 64;
 parameter DISPLAY_WIDTH = 640;  // VGA display width
 parameter DISPLAY_HEIGHT = 480;  // VGA display height
 
@@ -74,8 +74,8 @@ module tt_um_RestiaAshdoll8_VGA (
   wire logo_pixels = cfg_tile || ((x < LOGO_WIDTH) && (y < LOGO_HEIGHT));
 
   bitmap_rom rom1 (
-      .x(x[5:0]),
-      .y(y[6:0]),
+      .x(x[6:0]),
+      .y(y[5:0]),
       .pixel(pixel_value)
   );
 
